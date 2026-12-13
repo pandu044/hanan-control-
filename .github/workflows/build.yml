@@ -10,11 +10,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract project zip
+      - name: Locate and Extract Zip
         run: |
-          unzip -q Hanan-control.zip -d extracted
+          # Cari file zip apapun namanya (huruf besar/kecil)
+          ZIP_FILE=$(find . -maxdepth 1 -iname "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: Tidak ada file zip di dalam repo!"
+            exit 1
+          fi
+          echo "Menemukan file: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d extracted
+
+      - name: Verify Folder Structure
+        run: |
           ls -la extracted
-          ls -la extracted/android
+          if [ ! -d "extracted/android" ]; then
+            echo "ERROR: Folder 'android' tidak ditemukan di dalam zip!"
+            exit 1
+          fi
 
       - uses: actions/setup-java@v4
         with:
